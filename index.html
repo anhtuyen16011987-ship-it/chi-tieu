@@ -114,17 +114,22 @@ nav .fab{width:10.4rem;height:10.4rem;border-radius:50%;background:linear-gradie
 <div class="sheet" id="sheet"><div class="pn"><h3 id="ft">Thêm giao dịch</h3>
 <div class="seg"><button class="o on" id="ko">Chi tiêu</button><button class="i" id="ki">Thu nhập</button></div>
 <label for="fn">Tên giao dịch</label><input id="fn" placeholder="Ví dụ: Ăn trưa">
-<label for="fa">Số tiền (đ)</label><input id="fa" type="number" inputmode="numeric" min="1" placeholder="Nhập số tiền">
+<label for="fa">Số tiền (đ)</label><input id="fa" class="mi" type="text" inputmode="numeric" autocomplete="off" placeholder="Nhập số tiền">
 <label for="fc">Nhóm</label><select id="fc"></select>
 <label for="fd">Ngày</label><input id="fd" type="date"><div id="err"></div>
 <div class="act"><button class="c" id="cx">Hủy</button><button class="c" id="dx" style="display:none;color:#e03a3e">Xóa</button><button class="s" id="sv">Lưu</button></div></div></div>
-<div class="sheet" id="sheetR"><div class="pn"><h3>Thêm nhắc nhở</h3><label for="rn">Tên khoản</label><input id="rn" placeholder="Ví dụ: Tiền thuê nhà"><label for="ram">Số tiền (đ)</label><input id="ram" type="number" inputmode="numeric" placeholder="Nhập số tiền"><label for="rd">Ngày trả hằng tháng (1–31)</label><input id="rd" type="number" inputmode="numeric" min="1" max="31"><label for="rc">Nhóm</label><select id="rc"></select><div id="rerr" style="color:#e03a3e;min-height:20px;margin-top:6px;font-size:14px"></div><div class="act"><button class="c" id="rx2">Hủy</button><button class="s" id="rs2">Lưu</button></div></div></div>
+<div class="sheet" id="sheetR"><div class="pn"><h3>Thêm nhắc nhở</h3><label for="rn">Tên khoản</label><input id="rn" placeholder="Ví dụ: Tiền thuê nhà"><label for="ram">Số tiền (đ)</label><input id="ram" class="mi" type="text" inputmode="numeric" autocomplete="off" placeholder="Nhập số tiền"><label for="rd">Ngày trả hằng tháng (1–31)</label><input id="rd" type="number" inputmode="numeric" min="1" max="31"><label for="rc">Nhóm</label><select id="rc"></select><div id="rerr" style="color:#e03a3e;min-height:20px;margin-top:6px;font-size:14px"></div><div class="act"><button class="c" id="rx2">Hủy</button><button class="s" id="rs2">Lưu</button></div></div></div>
 <div class="sheet" id="rg"><div class="pn"><h3>Chọn khoảng thời gian</h3><label for="rf">Từ ngày</label><input id="rf" type="date"><label for="rt">Đến ngày</label><input id="rt" type="date"><div class="act"><button class="c" id="rx">Hủy</button><button class="s" id="ra2">Áp dụng</button></div></div></div>
 <div class="lock" id="lock"><img src="logo-pig.png" alt="" style="width:110px"><h2>Nhập mã PIN</h2><input id="lp" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"><div id="lerr"></div></div>
 <input type="file" id="file" accept=".json" hidden><div id="toast"></div>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),KEY='so-chi-tieu-v3',OLD='so-chi-tieu-v2';
+const num=v=>Number(String(v==null?'':v).replace(/\D/g,''))||0,fm=n=>n?String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'):'';
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('mi'))return;
+ const pos=t.selectionStart,digitsBefore=t.value.slice(0,pos).replace(/\D/g,'').length,f=fm(num(t.value));t.value=f;
+ let c=0,i=0;for(;i<f.length&&c<digitsBefore;i++)if(/\d/.test(f[i]))c++;try{t.setSelectionRange(i,i)}catch(_){}});
+
 const CO={food:['Ăn uống','food','#ffa933'],shop:['Mua sắm','shop','#5aabf8'],move:['Di chuyển','car','#b36cf0'],bill:['Hóa đơn','homeo','#3dc9a0'],other:['Khác','dots','#a9b1be']};
 const CI={salary:['Lương','wallet','#3dc9a0'],bonus:['Thưởng','wallet','#ffa933'],oin:['Thu khác','wallet','#5aabf8']};
 const ico=n=>`<svg class="ic"><use href="#${n}"/></svg>`,pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -183,7 +188,7 @@ function pageStats(){const y=sm.getFullYear(),m=sm.getMonth(),p=new Date(y,m-1,1
 function pageCal(){const L=S.rem.map(r=>({r,i:rinfo(r)})).sort((a,b)=>a.i.d-b.i.d),T={paid:['✔ Đã trả tháng này','#2a9a22'],over:['⚠ Quá hạn','#e03a3e'],soon:['⏰ Sắp đến hạn','#d98a00'],ok:['','#59627a']};
  return`<div class="page"><h3>Lịch nhắc</h3><p>Nhắc thanh toán hằng tháng. Bấm “Đã trả” để tự ghi một khoản chi.</p><button class="btn" data-act="addr" style="margin:0 0 8px">＋ Thêm nhắc nhở</button>`+(L.length?L.map(({r,i})=>`<div class="rem"><div class="row" style="border:0;padding:0"><b>${esc(r.n)}</b><b>${money(r.a)}</b></div><small>Ngày ${r.day} hằng tháng · ${i.d.getDate()}/${i.d.getMonth()+1}${i.st==='ok'||i.st==='soon'?' (còn '+i.df+' ngày)':''}</small><div style="color:${T[i.st][1]};font-weight:600">${T[i.st][0]}</div><div class="rb">${i.st!=='paid'?`<button data-act="paid" data-id="${r.id}">Đã trả</button>`:''}<button data-act="delr" data-id="${r.id}" style="color:#e03a3e">Xóa</button></div></div>`).join(''):'<p>Chưa có nhắc nhở.</p>')+'</div>'}
 function pageMe(){return`<div class="page"><h3>Cá nhân</h3><p>Dữ liệu lưu trên điện thoại này. Hãy sao lưu thường xuyên.</p>
- <label>Hạn mức chi tiêu mỗi tháng (đ)</label><input id="bgt" type="number" inputmode="numeric" placeholder="Ví dụ: 8000000" value="${S.budget||''}"><button class="btn" data-act="bgt">Lưu hạn mức</button>
+ <label>Hạn mức chi tiêu mỗi tháng (đ)</label><input id="bgt" class="mi" type="text" inputmode="numeric" autocomplete="off" placeholder="Ví dụ: 8.000.000" value="${fm(S.budget)}"><button class="btn" data-act="bgt">Lưu hạn mức</button>
  <button class="btn" data-act="pin">${S.pin?'🔓 Tắt / đổi mã PIN':'🔒 Đặt mã PIN khóa ứng dụng'}</button>
  <button class="btn" data-act="bk">⬇ Sao lưu (file JSON)</button><button class="btn" data-act="csv">📄 Xuất Excel (CSV)</button><button class="btn" data-act="rs">⬆ Khôi phục từ file</button>
  <button class="btn" data-act="clr" style="border-color:#e03a3e;color:#e03a3e">🗑 Xóa toàn bộ dữ liệu</button></div>`}
@@ -197,9 +202,9 @@ $('rx').onclick=()=>$('rg').classList.remove('show');$('ra2').onclick=()=>{if(!$
 function cats(sel){const L=kind==='o'?CO:CI;$('fc').innerHTML=Object.keys(L).map(k=>`<option value="${k}">${L[k][0]}</option>`).join('');if(sel)$('fc').value=sel}
 function setKind(k,sel){kind=k;$('ko').classList.toggle('on',k==='o');$('ki').classList.toggle('on',k==='i');cats(sel)}
 $('ko').onclick=()=>setKind('o');$('ki').onclick=()=>setKind('i');
-function openForm(x){editId=x?x.id:null;$('ft').textContent=x?'Sửa giao dịch':'Thêm giao dịch';$('fn').value=x?x.n:'';$('fa').value=x?x.a:'';$('fd').value=x?x.d:iso(new Date());$('err').textContent='';setKind(x?x.k:'o',x?x.c:null);$('dx').style.display=x?'block':'none';$('sheet').classList.add('show')}
+function openForm(x){editId=x?x.id:null;$('ft').textContent=x?'Sửa giao dịch':'Thêm giao dịch';$('fn').value=x?x.n:'';$('fa').value=x?fm(x.a):'';$('fd').value=x?x.d:iso(new Date());$('err').textContent='';setKind(x?x.k:'o',x?x.c:null);$('dx').style.display=x?'block':'none';$('sheet').classList.add('show')}
 $('add').onclick=()=>openForm();const close=()=>$('sheet').classList.remove('show');$('cx').onclick=close;$('sheet').onclick=e=>{if(e.target===$('sheet'))close()};
-$('sv').onclick=()=>{const a=Number($('fa').value),d=$('fd').value;if(!(a>0)){$('err').textContent='Vui lòng nhập số tiền lớn hơn 0.';return}if(!d){$('err').textContent='Vui lòng chọn ngày.';return}
+$('sv').onclick=()=>{const a=num($('fa').value),d=$('fd').value;if(!(a>0)){$('err').textContent='Vui lòng nhập số tiền lớn hơn 0.';return}if(!d){$('err').textContent='Vui lòng chọn ngày.';return}
  const o={k:kind,c:$('fc').value,n:$('fn').value.trim(),a,d};if(editId){Object.assign(S.tx.find(x=>x.id===editId),o)}else S.tx.push(Object.assign({id:Date.now()},o));save();
  const mo=S.tx.filter(x=>x.k==='o'&&x.d.slice(0,7)===d.slice(0,7)).reduce((s,x)=>s+x.a,0);
  if(period!=='all'&&period!=='c'&&!(inR().some(x=>x.d===d)))period=d.slice(0,7)===ymOf(new Date())?'m':'all';close();
@@ -210,7 +215,7 @@ const rowClick=e=>{const r=e.target.closest('.tx');if(r)openForm(S.tx.find(x=>x.
 $('rc').innerHTML=Object.keys(CO).map(k=>`<option value="${k}">${CO[k][0]}</option>`).join('');$('rc').value='bill';
 function addRem(){$('rn').value='';$('ram').value='';$('rd').value='';$('rerr').textContent='';$('sheetR').classList.add('show')}
 $('rx2').onclick=()=>$('sheetR').classList.remove('show');
-$('rs2').onclick=()=>{const a=Number($('ram').value),d=Number($('rd').value),n=$('rn').value.trim();if(!n||!(a>0)||!(d>=1&&d<=31)){$('rerr').textContent='Nhập tên, số tiền và ngày (1–31).';return}S.rem.push({id:Date.now(),n,a,day:d,c:$('rc').value,last:''});save();$('sheetR').classList.remove('show');tab('cal');toast('Đã thêm nhắc nhở')};
+$('rs2').onclick=()=>{const a=num($('ram').value),d=Number($('rd').value),n=$('rn').value.trim();if(!n||!(a>0)||!(d>=1&&d<=31)){$('rerr').textContent='Nhập tên, số tiền và ngày (1–31).';return}S.rem.push({id:Date.now(),n,a,day:d,c:$('rc').value,last:''});save();$('sheetR').classList.remove('show');tab('cal');toast('Đã thêm nhắc nhở')};
 /* khóa PIN */
 async function hp(p){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('sct:'+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return'x'+btoa(p)}}
 function lock(){if(!S.pin)return;$('lock').classList.add('show');$('lp').value='';setTimeout(()=>$('lp').focus(),50)}
@@ -221,7 +226,7 @@ $('other').onclick=async e=>{const t=e.target.closest('[data-act]'),r=e.target.c
  if(a==='addr')addRem();
  if(a==='paid'){const r2=S.rem.find(x=>x.id===id);S.tx.push({id:Date.now(),k:'o',c:r2.c,n:r2.n,a:r2.a,d:iso(new Date())});r2.last=ymOf(new Date());save();tab('cal');toast('Đã ghi vào chi tiêu ✔')}
  if(a==='delr'&&confirm('Xóa nhắc nhở này?')){S.rem=S.rem.filter(x=>x.id!==id);save();tab('cal')}
- if(a==='bgt'){S.budget=Math.max(0,Number($('bgt').value)||0);save();toast(S.budget?'Đã lưu hạn mức':'Đã bỏ hạn mức')}
+ if(a==='bgt'){S.budget=Math.max(0,num($('bgt').value));save();toast(S.budget?'Đã lưu hạn mức':'Đã bỏ hạn mức')}
  if(a==='pin'){if(S.pin){if(confirm('Tắt mã PIN? (Bấm Hủy để đổi mã mới)')){S.pin=null;save();tab('me');toast('Đã tắt PIN');return}}
   const p=prompt('Nhập mã PIN mới (4 chữ số):');if(p===null)return;if(!/^\d{4}$/.test(p)){toast('PIN phải gồm đúng 4 chữ số');return}if(prompt('Nhập lại mã PIN:')!==p){toast('Hai lần nhập không khớp');return}S.pin=await hp(p);save();tab('me');toast('Đã đặt mã PIN 🔒')}
  if(a==='bk')dl(JSON.stringify(S),'so-chi-tieu-sao-luu.json','application/json');
