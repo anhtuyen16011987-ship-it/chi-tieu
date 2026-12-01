@@ -1,4 +1,4 @@
-const CACHE="so-chi-tieu-v9";
+const CACHE="so-chi-tieu-v11";
 const FILES=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./hero-pig.png","./logo-pig.png"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x))))));
